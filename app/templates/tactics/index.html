@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Тактики MITRE ATT&CK — {{ app_name }}{% endblock %}
+{% block content %}
+
+<h1 class="h3 mb-3"><i class="bi bi-diagram-3 text-primary"></i> Тактики MITRE ATT&amp;CK</h1>
+<p class="text-secondary">14 этапов жизненного цикла атаки и количество связанных угроз ФСТЭК.</p>
+
+<div class="row g-3">
+  {% for t in tactics %}
+  <div class="col-md-6 col-lg-4">
+    <a href="{{ url_for('tactics.detail', tactic_id=t.id) }}" class="table-card-link">
+      <div class="stat-card h-100 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h5 class="mb-0">{{ t.name }}</h5>
+          <span class="badge text-bg-primary">{{ t.threats.count() }}</span>
+        </div>
+        <p class="text-secondary small mb-0 flex-grow-1">{{ (t.description or '')|truncate(160) }}</p>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

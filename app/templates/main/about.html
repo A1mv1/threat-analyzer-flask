@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}О проекте — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <h1 class="mb-4">О проекте</h1>
+    <p class="lead">{{ app_name }} — веб-приложение для анализа угроз информационной безопасности в соответствии с требованиями ФСТЭК России.</p>
+
+    <h3 class="h5 mt-4">Источники данных</h3>
+    <ul>
+      <li>Банк данных угроз безопасности информации ФСТЭК России (БДУ): <a href="https://bdu.fstec.ru/" target="_blank" rel="noopener">bdu.fstec.ru</a></li>
+      <li>Приказ ФСТЭК России №17 от 11 февраля 2013 г. — меры защиты информации</li>
+      <li>MITRE ATT&amp;CK: <a href="https://attack.mitre.org/" target="_blank" rel="noopener">attack.mitre.org</a></li>
+    </ul>
+
+    <h3 class="h5 mt-4">Технологии</h3>
+    <p>Python 3, Flask 3, Flask-SQLAlchemy, Flask-Login, Flask-WTF, Flask-RESTful, Bootstrap 5, Chart.js, SQLite.</p>
+  </div>
+</div>
+{% endblock %}

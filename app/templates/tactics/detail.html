@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ tactic.name }} — {{ app_name }}{% endblock %}
+{% block content %}
+
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Главная</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('tactics.index') }}">Тактики MITRE</a></li>
+    <li class="breadcrumb-item active">{{ tactic.name }}</li>
+  </ol>
+</nav>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h1 class="h3">{{ tactic.name }}</h1>
+    <p class="text-secondary mb-0">{{ tactic.description or 'Описание отсутствует' }}</p>
+  </div>
+</div>
+
+<h2 class="h5 mt-4">Связанные угрозы ({{ threats|length }})</h2>
+<div class="list-group">
+  {% for t in threats %}
+  <a href="{{ url_for('threats.detail', threat_id=t.id) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-start bg-transparent">
+    <div>
+      <code class="text-secondary me-2">{{ t.fstec_id }}</code>
+      {{ t.name }}
+    </div>
+    <div>
+      {% if t.confidentiality %}<span class="cia-badge cia-c">К</span>{% endif %}
+      {% if t.integrity %}<span class="cia-badge cia-i">Ц</span>{% endif %}
+      {% if t.availability %}<span class="cia-badge cia-a">Д</span>{% endif %}
+    </div>
+  </a>
+  {% else %}
+  <p class="text-secondary">Угрозы не привязаны.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

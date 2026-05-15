@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Аналитика — {{ app_name }}{% endblock %}
+{% block content %}
+
+<h1 class="h3 mb-3"><i class="bi bi-bar-chart text-primary"></i> Аналитика и отчёты</h1>
+<p class="text-secondary">Агрегированные данные по угрозам ФСТЭК. Источник: <code>/api/v1/stats</code></p>
+
+<div id="charts-error" class="alert alert-danger d-none">Не удалось загрузить статистику.</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-value text-primary" id="kpi-total">—</div><div class="stat-label">Угроз</div></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-value text-success" id="kpi-measures">—</div><div class="stat-label">Мер</div></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-value" style="color:#c89dff;" id="kpi-tactics">—</div><div class="stat-label">Тактик</div></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-value text-warning" id="kpi-cia">—</div><div class="stat-label">CIA-флагов</div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <h5 class="mt-2 mb-2"><i class="bi bi-shield-lock"></i> CIA-триада</h5>
+    <div class="chart-wrap"><canvas id="chartCIA"></canvas></div>
+  </div>
+  <div class="col-lg-6">
+    <h5 class="mt-2 mb-2"><i class="bi bi-diagram-3"></i> Распределение по тактикам MITRE</h5>
+    <div class="chart-wrap"><canvas id="chartTactics"></canvas></div>
+  </div>
+  <div class="col-lg-6">
+    <h5 class="mt-2 mb-2"><i class="bi bi-person-bounding-box"></i> Топ-10 нарушителей</h5>
+    <div class="chart-wrap"><canvas id="chartAttackers"></canvas></div>
+  </div>
+  <div class="col-lg-6">
+    <h5 class="mt-2 mb-2"><i class="bi bi-bullseye"></i> Топ-15 объектов воздействия</h5>
+    <div class="chart-wrap"><canvas id="chartObjects"></canvas></div>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

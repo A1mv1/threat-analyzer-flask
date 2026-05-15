@@ -1,0 +1,19 @@
+"""Кастомные декораторы доступа."""
+from functools import wraps
+
+from flask import abort
+from flask_login import current_user
+
+
+def admin_required(view):
+    """Допуск только для администратора."""
+
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if not current_user.is_authenticated:
+            abort(401)
+        if not getattr(current_user, "is_admin", False):
+            abort(403)
+        return view(*args, **kwargs)
+
+    return wrapped

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Угрозы — {{ app_name }}{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0"><i class="bi bi-bug text-danger"></i> База угроз ФСТЭК</h1>
+  <div class="btn-group">
+    <a href="{{ url_for('threats.export_csv', **request.args) }}" class="btn btn-outline-success btn-sm">
+      <i class="bi bi-filetype-csv"></i> Экспорт CSV
+    </a>
+    <a href="{{ url_for('threats.export_json', **request.args) }}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-filetype-json"></i> Экспорт JSON
+    </a>
+  </div>
+</div>
+
+<form method="get" class="card card-body mb-3 bg-body-tertiary">
+  <div class="row g-2">
+    <div class="col-md-4">
+      <label class="form-label small text-secondary mb-1">Поиск</label>
+      <input type="text" name="q" class="form-control form-control-sm" value="{{ request.args.get('q', '') }}" placeholder="ID, название, описание...">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small text-secondary mb-1">Тактика MITRE</label>
+      <select name="tactic" class="form-select form-select-sm">
+        <option value="">— Любая —</option>
+        {% for t in tactics %}
+          <option value="{{ t.id }}" {% if request.args.get('tactic') == t.id|string %}selected{% endif %}>{{ t.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-secondary mb-1">Нарушитель</label>
+      <select name="attacker" class="form-select form-select-sm">
+        <option value="">—</option>
+        {% for a in attackers %}
+          <option value="{{ a }}" {% if request.args.get('attacker') == a %}selected{% endif %}>{{ a[:50] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small text-secondary mb-1">Объект</label>
+      <select name="object" class="form-select form-select-sm">
+        <option value="">—</option>
+        {% for o in objects %}
+          <option value="{{ o }}" {% if request.args.get('object') == o %}selected{% endif %}>{{ o[:60] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="row mt-2 align-items-end">
+    <div class="col-md-6">
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" name="confidentiality" value="1" id="cia-c" {% if request.args.get('confidentiality') == '1' %}checked{% endif %}>
+        <label class="form-check-label" for="cia-c"><span class="cia-badge cia-c">К</span> Конфиденциальность</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" name="integrity" value="1" id="cia-i" {% if request.args.get('integrity') == '1' %}checked{% endif %}>
+        <label class="form-check-label" for="cia-i"><span class="cia-badge cia-i">Ц</span> Целостность</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" name="availability" value="1" id="cia-a" {% if request.args.get('availability') == '1' %}checked{% endif %}>
+        <label class="form-check-label" for="cia-a"><span class="cia-badge cia-a">Д</span> Доступность</label>
+      </div>
+    </div>
+    <div class="col-md-6 text-end">
+      <a href="{{ url_for('threats.index') }}" class="btn btn-outline-secondary btn-sm">Сбросить</a>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i> Применить</button>
+    </div>
+  </div>
+</form>
+
+<p class="text-secondary small">Найдено угроз: <strong>{{ total }}</strong></p>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr>
+        <th style="width:90px;">ФСТЭК&nbsp;ID</th>
+        <th>Наименование</th>
+        <th style="width:200px;">Объект</th>
+        <th style="width:120px;">CIA</th>
+        <th style="width:160px;">Тактики</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in threats %}
+      <tr>
+        <td><code class="text-secondary">{{ t.fstec_id }}</code></td>
+        <td><a href="{{ url_for('threats.detail', threat_id=t.id) }}" class="table-card-link fw-medium">{{ t.name }}</a></td>
+        <td class="small text-secondary">{{ (t.object_ or '—')|truncate(60) }}</td>
+        <td>
+          {% if t.confidentiality %}<span class="cia-badge cia-c" title="Конфиденциальность">К</span>{% endif %}
+          {% if t.integrity %}<span class="cia-badge cia-i" title="Целостность">Ц</span>{% endif %}
+          {% if t.availability %}<span class="cia-badge cia-a" title="Доступность">Д</span>{% endif %}
+        </td>
+        <td>
+          {% for tac in t.tactics[:2] %}
+            <span class="tactic-pill">{{ tac.name|truncate(20) }}</span>
+          {% endfor %}
+          {% if t.tactics|length > 2 %}<small class="text-secondary">+{{ t.tactics|length - 2 }}</small>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="text-center text-secondary py-4">Угроз по фильтру не найдено</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav>
+  <ul class="pagination justify-content-center">
+    {% set args = request.args.to_dict() %}
+    {% set _ = args.pop('page', None) %}
+    <li class="page-item {{ 'disabled' if not pagination.has_prev }}">
+      <a class="page-link" href="{{ url_for('threats.index', page=pagination.prev_num, **args) }}">←</a>
+    </li>
+    {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+      {% if p %}
+        <li class="page-item {{ 'active' if p == pagination.page }}">
+          <a class="page-link" href="{{ url_for('threats.index', page=p, **args) }}">{{ p }}</a>
+        </li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">…</span></li>
+      {% endif %}
+    {% endfor %}
+    <li class="page-item {{ 'disabled' if not pagination.has_next }}">
+      <a class="page-link" href="{{ url_for('threats.index', page=pagination.next_num, **args) }}">→</a>
+    </li>
+  </ul>
+</nav>
+{% endif %}
+
+{% endblock %}

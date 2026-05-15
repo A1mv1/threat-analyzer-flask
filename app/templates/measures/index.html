@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Меры защиты — {{ app_name }}{% endblock %}
+{% block content %}
+
+<h1 class="h3 mb-3"><i class="bi bi-shield-check text-success"></i> Каталог мер защиты</h1>
+<p class="text-secondary">Меры защиты информации по Приказу ФСТЭК России №17 от 11 февраля 2013 г.</p>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-7">
+    <input type="text" name="q" value="{{ request.args.get('q', '') }}" class="form-control" placeholder="Поиск по идентификатору или названию...">
+  </div>
+  <div class="col-md-3">
+    <select name="doc" class="form-select">
+      <option value="">— Все документы —</option>
+      {% for d in docs %}<option value="{{ d }}" {% if request.args.get('doc') == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Поиск</button></div>
+</form>
+
+<p class="text-secondary small">Всего: <strong>{{ measures|length }}</strong></p>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr><th style="width:120px;">Идентификатор</th><th>Название</th><th style="width:200px;">Документ</th></tr>
+    </thead>
+    <tbody>
+      {% for m in measures %}
+      <tr>
+        <td><code class="text-primary fw-bold">{{ m.identifier }}</code></td>
+        <td>{{ m.name }}</td>
+        <td class="small text-secondary">{{ m.normative_doc or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="text-center text-secondary py-4">Ничего не найдено</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

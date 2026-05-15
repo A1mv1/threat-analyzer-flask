@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Импорт CSV — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <h1 class="h3 mb-3"><i class="bi bi-cloud-arrow-up text-primary"></i> Импорт CSV в БД</h1>
+    <p class="text-secondary">Доступно только администраторам. Поддерживаются форматы:</p>
+    <ul class="text-secondary small">
+      <li><strong>Угрозы</strong>: ID, Наименование, Тактическая_задача, Описание, Ид_ФСТЭК, Нарушитель, Объект, Конфиденциальность, Целостность, Доступность, Меры_защиты_текст</li>
+      <li><strong>Меры</strong>: ID, Название, Идентификатор, Нормативный документ</li>
+      <li><strong>Тактики</strong>: ID, Название, Описание, Связанные угрозы, Количество угроз</li>
+    </ul>
+
+    <div class="card">
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.kind.label(class="form-label") }}
+            {{ form.kind(class="form-select") }}
+          </div>
+          <div class="mb-3">
+            {{ form.file.label(class="form-label") }}
+            {{ form.file(class="form-control" + (" is-invalid" if form.file.errors else "")) }}
+            {% for e in form.file.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          {{ form.submit(class="btn btn-primary") }}
+        </form>
+
+        {% if result %}
+        <div class="alert alert-info mt-3 mb-0">
+          <strong>Результат импорта:</strong> создано {{ result.created }}, обновлено {{ result.updated }}.
+          <br><small class="text-secondary">Сохранён файл: <code>{{ result.file }}</code></small>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
