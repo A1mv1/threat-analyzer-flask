@@ -34,3 +34,6 @@ htmlcov/
 
 migrations/versions/*.py
 !migrations/versions/.gitkeep
+
+Защита проекта*.docx
+*.docx
